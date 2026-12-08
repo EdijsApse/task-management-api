@@ -1,0 +1,472 @@
+openapi: 3.2.1
+info:
+  title: Task Management API
+  description: API for managing projects and related tasks for different users.
+  version: 1.0.0
+servers:
+  - url: /api/v1
+    description: Local API
+paths:
+  /health:
+    get:
+      summary: Checks if server is responding
+      tags:
+        - Default
+      responses:
+        200:
+          description: Server is responding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Server is running
+  /projects:
+    get:
+      summary: Gets list of projects
+      tags:
+        - Projects
+      responses:
+        200:
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projects:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/project'
+              example:
+                projects:
+                  - id: 1
+                    name: Test project
+                    owner_id: 2
+                    created_at: 1795776000
+                    updated_at: 1795862400
+    post:
+      summary: Creates new project
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+            example:
+              name: New project
+      responses:
+        200:
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project created
+        400:
+          description: Invalid fields provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: name
+                    error: Name must be string!
+  /projects/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Projects unique identifier
+    get:
+      summary: Gets details about single project
+      tags:
+        - Projects
+      responses:
+        200:
+          description: Details about single project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/project'
+              example:
+                id: 1
+                name: Test project
+                owner_id: 2
+                created_at: 1795776000
+                updated_at: 1795862400
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Project not found!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project not found!
+    put:
+      summary: Updates single project
+      tags:
+        - Projects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  required: true
+            example:
+              name: Updated project name
+      responses:
+        200:
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project updated
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: name
+                    error: Invalid name provided!
+        404:
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project not found!
+    delete:
+      summary: Removes single project
+      tags:
+        - Projects
+      responses:
+        200:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project deleted!
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project not found!
+  /tasks/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Project unique identifier
+    get:
+      summary: Gets list of tasks for single project
+      tags:
+        - Tasks
+      responses:
+        200:
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/task'
+              example:
+                tasks:
+                  - id: 1
+                    project_id: 1
+                    title: 'Test task'
+                    description: 'Test task description'
+                    created_at: 1795942800
+                    status: 1
+                    assigned_to: 1
+                    created_by: 2
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+    post:
+      summary: Create new task for specified project
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                assigned_to:
+                  type: number
+                description:
+                  type: string
+            example:
+              title: New task
+              assigned_to: 1
+              description: Test description
+      responses:
+        200:
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Task created
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project not found!
+  /tasks/{id}/{taskId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Project unique identifier
+      - name: taskId
+        in: path
+        required: true
+        description: Task unique identifier
+    get:
+      summary: Gets single task details
+      tags:
+        - Tasks
+      responses:
+        200:
+          description: Single task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/task'
+              example:
+                id: 1
+                project_id: 1
+                title: 'Test task'
+                description: 'Test task description'
+                created_at: 1795942800
+                status: 1
+                assigned_to: 1
+                created_by: 2
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Task not found!
+    put:
+      summary: Updates task details!
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assigned_to:
+                  type: number
+                status:
+                  type: number
+            example:
+              assigned_to: 2
+              status: 2
+      responses:
+        200:
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Task updated!
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Project not found!
+    delete:
+      summary: Remove single task!
+      tags:
+        - Tasks
+      responses:
+        200:
+          description: Task deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Task deleted!
+        400:
+          description: Invalid input fields!
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/invalidFieldsResponse'
+              example:
+                message: Invalid fields provided!
+                errors:
+                  - field: id
+                    error: Invalid id provided!
+        404:
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/responseMessage'
+              example:
+                message: Task not found!
+components:
+  schemas:
+    project:
+      type: object
+      properties:
+        id:
+          type: number
+        name:
+          type: string
+        owner_id:
+          type: number
+        created_at:
+          type: number
+        updated_at:
+          type: number
+    responseMessage:
+      type: object
+      properties:
+        message:
+          type: string
+    task:
+      type: object
+      properties:
+        id:
+          type: number
+        title:
+          type: string
+        description:
+          type: string
+        created_at:
+          type: number
+        status:
+          type: number
+        assigned_to:
+          type: number
+        created_by:
+          type: number
+        project_id:
+          type: number
+    invalidFieldsResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Invalid field name
+              error:
+                type: string

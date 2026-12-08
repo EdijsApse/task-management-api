@@ -1,5 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
+import openAPIConfig from './docs/config';
 import routes from './routes';
 
 const app = express();
@@ -9,6 +11,8 @@ app.use(helmet());
 app.use(express.json());
 
 app.use('/api/v1', routes);
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openAPIConfig));
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
