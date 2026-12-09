@@ -1,10 +1,15 @@
 import Project from '../types/project';
 import { ProjectRepository } from '../repositories/project';
 import ResourceNotFound from '../errors/ResourceNotFound';
+import { TaskRepository } from '../repositories/task';
+import Task from '../types/task';
 
 export const ProjectService = {
+  async ProjectExists(id: number): Promise<boolean> {
+    return ProjectRepository.ProjectExists(id);
+  },
   async GetProjects(): Promise<Project[]> {
-    return await ProjectRepository.GetProjects();
+    return ProjectRepository.GetProjects();
   },
   async GetProject(id: number): Promise<Project> {
     const project = await ProjectRepository.GetProject(id);
@@ -23,14 +28,12 @@ export const ProjectService = {
       owner_id: ownerId,
     };
 
-    return await ProjectRepository.CreateProject(project);
+    return ProjectRepository.CreateProject(project);
   },
-  async DeleteProject(id: number): Promise<Project> {
+  async DeleteProject(id: number): Promise<void> {
     const deletedProject = await ProjectRepository.DeleteProject(id);
 
     if (!deletedProject) throw new ResourceNotFound('Project not found!');
-
-    return deletedProject;
   },
   async UpdateProject(id: number, name: string): Promise<Project> {
     const updatedProject = await ProjectRepository.UpdateProject(id, name);
@@ -38,5 +41,33 @@ export const ProjectService = {
     if (!updatedProject) throw new ResourceNotFound('Project not found!');
 
     return updatedProject;
+  },
+  async GetTasks(projectId: number): Promise<Task[]> {
+    return TaskRepository.GetTasks(projectId);
+  },
+  async CreateTask(
+    projectId: number,
+    assignedTo: number,
+    title: string,
+    description?: string,
+  ): Promise<Task> {
+    const projectExists = await ProjectService.ProjectExists(projectId);
+
+    if (!projectExists) throw new ResourceNotFound('Project doesnt exists');
+
+    const currentTimestamp = Date.now();
+
+    const task = {
+      id: currentTimestamp,
+      assigned_to: assignedTo,
+      created_at: currentTimestamp,
+      created_by: 1,
+      description: description ?? '',
+      project_id: projectId,
+      status: 0,
+      title,
+    };
+
+    return TaskRepository.CreateTask(task);
   },
 };

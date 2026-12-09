@@ -10,6 +10,10 @@ const MockedQuery = <T>(result: T): Promise<T> => {
 };
 
 export const ProjectRepository = {
+  async ProjectExists(id: number): Promise<boolean> {
+    const projectExists = Projects.findIndex((p) => p.id === id) !== -1;
+    return MockedQuery(projectExists);
+  },
   async GetProjects(): Promise<Project[]> {
     return MockedQuery(Projects);
   },

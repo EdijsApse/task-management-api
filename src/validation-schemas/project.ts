@@ -1,16 +1,16 @@
 import { z } from 'zod';
 
-const IdSchema = {
-  id: z.coerce
+const GetIdValidators = (fieldName: string) => {
+  return z.coerce
     .number({
-      message: 'ID must be valid numeric value!',
+      message: `${fieldName} must be valid numeric value!`,
     })
     .int({
-      message: 'ID cannot be with decimal point!',
+      message: `${fieldName} cannot be with decimal point!`,
     })
     .positive({
-      message: 'ID must be positive!',
-    }),
+      message: `${fieldName} must be positive!`,
+    });
 };
 
 const NameSchema = {
@@ -24,14 +24,36 @@ export const CreateProjectSchema = z.object({
 });
 
 export const ProjectParamSchema = z.object({
-  params: z.object(IdSchema),
+  params: z.object({
+    id: GetIdValidators('ID'),
+  }),
 });
 
 export const ProjectUpdateSchema = z.object({
-  params: z.object(IdSchema),
+  params: z.object({
+    id: GetIdValidators('ID'),
+  }),
   body: z.object(NameSchema),
+});
+
+export const CreateProjectTaskSchema = z.object({
+  params: z.object({
+    id: GetIdValidators('ID'),
+  }),
+  body: z.object({
+    assigned_to: GetIdValidators('Assigned To'),
+    title: z
+      .string({
+        message: 'Title is required and must be string!',
+      })
+      .min(3, {
+        message: 'Title should be atleast 3 characters long!',
+      }),
+    description: z.string().optional(),
+  }),
 });
 
 export type CreateProjectInputs = z.infer<typeof CreateProjectSchema>;
 export type GetProjectInputs = z.infer<typeof ProjectParamSchema>;
 export type UpdateProjectInputs = z.infer<typeof ProjectUpdateSchema>;
+export type CreateProjectTaskInputs = z.infer<typeof CreateProjectTaskSchema>;

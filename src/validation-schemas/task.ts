@@ -13,40 +13,15 @@ const GetIdValidators = (fieldName: string) => {
     });
 };
 
-export const GetTasksParamSchema = z.object({
-  params: z.object({
-    id: GetIdValidators('ID'),
-  }),
-});
-
-export const CreateTaskSchema = z.object({
-  params: z.object({
-    id: GetIdValidators('ID'),
-  }),
-  body: z.object({
-    assigned_to: GetIdValidators('Assigned To'),
-    title: z
-      .string({
-        message: 'Title is required and must be string!',
-      })
-      .min(3, {
-        message: 'Title should be atleast 3 characters long!',
-      }),
-    description: z.string().optional(),
-  }),
-});
-
 export const GetTaskDetailsParamSchema = z.object({
   params: z.object({
     id: GetIdValidators('ID'),
-    taskId: GetIdValidators('Task ID'),
   }),
 });
 
 export const UpdateTaskSchema = z.object({
   params: z.object({
     id: GetIdValidators('ID'),
-    taskId: GetIdValidators('Task ID'),
   }),
   body: z.object({
     assigned_to: GetIdValidators('Assigned To'),
@@ -63,7 +38,5 @@ export const UpdateTaskSchema = z.object({
   }),
 });
 
-export type GetTasksInputs = z.infer<typeof GetTasksParamSchema>;
-export type CreateTaskInputs = z.infer<typeof CreateTaskSchema>;
 export type GetTaskDetailsInputs = z.infer<typeof GetTaskDetailsParamSchema>;
 export type UpdateTaskDetailsInputs = z.infer<typeof UpdateTaskSchema>;

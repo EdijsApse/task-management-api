@@ -61,7 +61,7 @@ paths:
             example:
               name: New project
       responses:
-        200:
+        201:
           description: Project created
           content:
             application/json:
@@ -179,17 +179,8 @@ paths:
       tags:
         - Projects
       responses:
-        200:
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/project'
-              example:
-                id: 1
-                name: Deleted project
-                owner_id: 2
-                created_at: 1795776000
-                updated_at: 1795862400
+        204:
+          description: Project successfully deleted. No content returned.
         400:
           description: Invalid input fields!
           content:
@@ -209,7 +200,7 @@ paths:
                 $ref: '#/components/schemas/responseMessage'
               example:
                 message: Project not found!
-  /tasks/{id}:
+  /projects/{id}/tasks:
     parameters:
       - name: id
         in: path
@@ -218,6 +209,7 @@ paths:
     get:
       summary: Gets list of tasks for single project
       tags:
+        - Projects
         - Tasks
       responses:
         200:
@@ -255,6 +247,7 @@ paths:
     post:
       summary: Create new task for specified project
       tags:
+        - Projects
         - Tasks
       requestBody:
         required: true
@@ -274,14 +267,26 @@ paths:
               assigned_to: 1
               description: Test description
       responses:
-        200:
+        201:
           description: Task created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/task'
               example:
-                message: Task created
+                id: 1
+                project_id: 1
+                title: 'Created task'
+                description: 'Test task description'
+                created_at: 1795942800
+                status: 1
+                assigned_to: 1
+                created_by: 2
         400:
           description: Invalid input fields!
           content:
@@ -301,13 +306,9 @@ paths:
                 $ref: '#/components/schemas/responseMessage'
               example:
                 message: Project not found!
-  /tasks/{id}/{taskId}:
+  /tasks/{id}:
     parameters:
       - name: id
-        in: path
-        required: true
-        description: Project unique identifier
-      - name: taskId
         in: path
         required: true
         description: Task unique identifier

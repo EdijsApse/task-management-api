@@ -4,7 +4,7 @@ import taskRoutes from './tasks';
 
 const APIRouter = express.Router();
 
-APIRouter.get('/health', (req, res) => {
+APIRouter.get('/health', (_, res) => {
   res.status(200).json({
     message: 'Task Management API is running',
   });

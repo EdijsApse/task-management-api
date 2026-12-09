@@ -3,56 +3,59 @@ import {
   CreateProjectInputs,
   GetProjectInputs,
   UpdateProjectInputs,
+  CreateProjectTaskInputs,
 } from '../validation-schemas/project';
 import { ResponseWithValidatedFields } from '../types/response';
 import { ProjectService } from '../services/project';
 
-export const CreateProject = async (
-  _: Request,
-  res: ResponseWithValidatedFields<CreateProjectInputs>,
-) => {
-  const { name } = res.locals.validated.body;
-  const createdProject = await ProjectService.CreateProject(name, 1);
+export const ProjectController = {
+  async CreateProject(_: Request, res: ResponseWithValidatedFields<CreateProjectInputs>) {
+    const { name } = res.locals.validated.body;
+    const createdProject = await ProjectService.CreateProject(name, 1);
 
-  return res.status(200).json(createdProject);
-};
+    return res.status(201).json(createdProject);
+  },
+  async GetProjects(_: Request, res: Response) {
+    const projects = await ProjectService.GetProjects();
 
-export const GetProjects = async (_: Request, res: Response) => {
-  const projects = await ProjectService.GetProjects();
+    return res.status(200).json({
+      projects,
+    });
+  },
+  async GetProjectDetails(_: Request, res: ResponseWithValidatedFields<GetProjectInputs>) {
+    const { id } = res.locals.validated.params;
+    const project = await ProjectService.GetProject(id);
 
-  return res.status(200).json({
-    projects,
-  });
-};
+    return res.status(200).json(project);
+  },
+  async UpdateProject(_: Request, res: ResponseWithValidatedFields<UpdateProjectInputs>) {
+    const { id } = res.locals.validated.params;
+    const { name } = res.locals.validated.body;
 
-export const GetProjectDetails = async (
-  _: Request,
-  res: ResponseWithValidatedFields<GetProjectInputs>,
-) => {
-  const { id } = res.locals.validated.params;
-  const project = await ProjectService.GetProject(id);
+    const updatedProject = await ProjectService.UpdateProject(id, name);
 
-  return res.status(200).json(project);
-};
+    return res.status(200).json(updatedProject);
+  },
+  async DeleteProject(_: Request, res: ResponseWithValidatedFields<GetProjectInputs>) {
+    const { id } = res.locals.validated.params;
+    await ProjectService.DeleteProject(id);
 
-export const UpdateProject = async (
-  _: Request,
-  res: ResponseWithValidatedFields<UpdateProjectInputs>,
-) => {
-  const { id } = res.locals.validated.params;
-  const { name } = res.locals.validated.body;
+    return res.status(204);
+  },
+  async GetTasks(_: Request, res: ResponseWithValidatedFields<GetProjectInputs>) {
+    const { id } = res.locals.validated.params;
+    const tasks = await ProjectService.GetTasks(id);
 
-  const updatedProject = await ProjectService.UpdateProject(id, name);
+    return res.status(200).json({
+      tasks,
+    });
+  },
+  async CreateTask(_: Request, res: ResponseWithValidatedFields<CreateProjectTaskInputs>) {
+    const { id } = res.locals.validated.params;
+    const { assigned_to, title, description } = res.locals.validated.body;
 
-  return res.status(200).json(updatedProject);
-};
+    const createdTask = await ProjectService.CreateTask(id, assigned_to, title, description);
 
-export const DeleteProject = async (
-  _: Request,
-  res: ResponseWithValidatedFields<GetProjectInputs>,
-) => {
-  const { id } = res.locals.validated.params;
-  const deletedProject = await ProjectService.DeleteProject(id);
-
-  return res.status(200).json(deletedProject);
+    return res.status(201).json(createdTask);
+  },
 };
