@@ -4,87 +4,55 @@ import {
   GetProjectInputs,
   UpdateProjectInputs,
 } from '../validation-schemas/project';
-import Project from '../types/project';
-import Projects from '../data/projects';
 import { ResponseWithValidatedFields } from '../types/response';
+import { ProjectService } from '../services/project';
 
-export const CreateProject = (
+export const CreateProject = async (
   _: Request,
   res: ResponseWithValidatedFields<CreateProjectInputs>,
 ) => {
   const { name } = res.locals.validated.body;
-  const currentTimestamp = Date.now();
-  const project: Project = {
-    id: currentTimestamp,
-    name,
-    created_at: currentTimestamp,
-    updated_at: currentTimestamp,
-    owner_id: 1,
-  };
+  const createdProject = await ProjectService.CreateProject(name, 1);
 
-  Projects.push(project);
+  return res.status(200).json(createdProject);
+};
+
+export const GetProjects = async (_: Request, res: Response) => {
+  const projects = await ProjectService.GetProjects();
 
   return res.status(200).json({
-    message: 'Project created !',
+    projects,
   });
 };
 
-export const GetProjects = (_: Request, res: Response) => {
-  return res.status(200).json({
-    projects: Projects,
-  });
-};
-
-export const GetProjectDetails = (
+export const GetProjectDetails = async (
   _: Request,
   res: ResponseWithValidatedFields<GetProjectInputs>,
 ) => {
   const { id } = res.locals.validated.params;
-
-  const project = Projects.find((project) => project.id === id);
-
-  if (!project)
-    return res.status(404).json({
-      message: 'Project not found !',
-    });
+  const project = await ProjectService.GetProject(id);
 
   return res.status(200).json(project);
 };
 
-export const UpdateProject = (
+export const UpdateProject = async (
   _: Request,
   res: ResponseWithValidatedFields<UpdateProjectInputs>,
 ) => {
   const { id } = res.locals.validated.params;
   const { name } = res.locals.validated.body;
 
-  const project = Projects.find((project) => project.id === id);
+  const updatedProject = await ProjectService.UpdateProject(id, name);
 
-  if (!project)
-    return res.status(404).json({
-      message: 'Project not found !',
-    });
-
-  project.name = name;
-  project.updated_at = Date.now();
-
-  return res.status(200).json({
-    message: 'Project updated!',
-  });
+  return res.status(200).json(updatedProject);
 };
 
-export const DeleteProject = (_: Request, res: ResponseWithValidatedFields<GetProjectInputs>) => {
+export const DeleteProject = async (
+  _: Request,
+  res: ResponseWithValidatedFields<GetProjectInputs>,
+) => {
   const { id } = res.locals.validated.params;
-  const projectIndex = Projects.findIndex((project) => project.id === id);
+  const deletedProject = await ProjectService.DeleteProject(id);
 
-  if (projectIndex === -1)
-    return res.status(404).json({
-      message: 'Project not found !',
-    });
-
-  Projects.splice(projectIndex, 1);
-
-  return res.status(200).json({
-    message: 'Project deleted!',
-  });
+  return res.status(200).json(deletedProject);
 };

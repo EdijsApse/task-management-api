@@ -66,9 +66,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/project'
               example:
-                message: Project created
+                id: 1
+                name: Newly created project
+                owner_id: 2
+                created_at: 1795776000
+                updated_at: 1795862400
         400:
           description: Invalid fields provided
           content:
@@ -144,9 +148,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/project'
               example:
-                message: Project updated
+                id: 1
+                name: Updated project
+                owner_id: 2
+                created_at: 1795776000
+                updated_at: 1795862400
         400:
           description: Invalid input fields!
           content:
@@ -175,9 +183,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/responseMessage'
+                $ref: '#/components/schemas/project'
               example:
-                message: Project deleted!
+                id: 1
+                name: Deleted project
+                owner_id: 2
+                created_at: 1795776000
+                updated_at: 1795862400
         400:
           description: Invalid input fields!
           content:
