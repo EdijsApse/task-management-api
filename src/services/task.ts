@@ -1,6 +1,7 @@
 import ResourceNotFound from '../errors/ResourceNotFound';
 import { TaskRepository } from '../repositories/task';
 import Task from '../types/task';
+import TaskStatus from '../types/taskStatus';
 
 export const TaskService = {
   async GetTask(id: number): Promise<Task> {
@@ -10,7 +11,7 @@ export const TaskService = {
 
     return task;
   },
-  async UpdateTask(taskId: number, assignedTo: number, status: number): Promise<Task> {
+  async UpdateTask(taskId: number, assignedTo: number, status: TaskStatus): Promise<Task> {
     const updatedTask = await TaskRepository.UpdateTask(taskId, assignedTo, status);
 
     if (!updatedTask) throw new ResourceNotFound('Task not found!');

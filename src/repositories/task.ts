@@ -1,5 +1,6 @@
 import Tasks from '../data/tasks';
 import Task from '../types/task';
+import TaskStatus from '../types/taskStatus';
 
 const MockedQuery = <T>(result: T): Promise<T> => {
   return new Promise((res) => {
@@ -24,7 +25,7 @@ export const TaskRepository = {
 
     return await MockedQuery(task ?? null);
   },
-  async UpdateTask(id: number, assigned_to: number, status: number): Promise<Task | null> {
+  async UpdateTask(id: number, assigned_to: number, status: TaskStatus): Promise<Task | null> {
     const taskIndex = Tasks.findIndex((t) => t.id === id);
 
     if (taskIndex === -1) return MockedQuery(null);

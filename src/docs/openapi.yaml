@@ -230,7 +230,7 @@ paths:
                     title: 'Test task'
                     description: 'Test task description'
                     created_at: 1795942800
-                    status: 1
+                    status: 'new'
                     assigned_to: 1
                     created_by: 2
         400:
@@ -284,7 +284,7 @@ paths:
                 title: 'Created task'
                 description: 'Test task description'
                 created_at: 1795942800
-                status: 1
+                status: 'new'
                 assigned_to: 1
                 created_by: 2
         400:
@@ -329,7 +329,7 @@ paths:
                 title: 'Test task'
                 description: 'Test task description'
                 created_at: 1795942800
-                status: 1
+                status: 'new'
                 assigned_to: 1
                 created_by: 2
         400:
@@ -365,10 +365,10 @@ paths:
                 assigned_to:
                   type: number
                 status:
-                  type: number
+                  $ref: '#/components/schemas/taskStatus'
             example:
               assigned_to: 2
-              status: 2
+              status: 'completed'
       responses:
         200:
           description: Task updated
@@ -402,14 +402,8 @@ paths:
       tags:
         - Tasks
       responses:
-        200:
+        204:
           description: Task deleted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/responseMessage'
-              example:
-                message: Task deleted!
         400:
           description: Invalid input fields!
           content:
@@ -461,7 +455,7 @@ components:
         created_at:
           type: number
         status:
-          type: number
+          $ref: '#/components/schemas/responseMessage'
         assigned_to:
           type: number
         created_by:
@@ -483,3 +477,11 @@ components:
                 description: Invalid field name
               error:
                 type: string
+    taskStatus:
+      type: string
+      description: Current status of the task
+      enum:
+        - new
+        - in_progress
+        - completed
+        - cancelled

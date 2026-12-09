@@ -57,14 +57,14 @@ export const ProjectService = {
 
     const currentTimestamp = Date.now();
 
-    const task = {
+    const task: Task = {
       id: currentTimestamp,
       assigned_to: assignedTo,
       created_at: currentTimestamp,
       created_by: 1,
       description: description ?? '',
       project_id: projectId,
-      status: 0,
+      status: 'new',
       title,
     };
 

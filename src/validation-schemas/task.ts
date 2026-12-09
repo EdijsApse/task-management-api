@@ -25,16 +25,9 @@ export const UpdateTaskSchema = z.object({
   }),
   body: z.object({
     assigned_to: GetIdValidators('Assigned To'),
-    status: z
-      .number({
-        message: 'Status must be number!',
-      })
-      .int({
-        message: 'Status cannot be with decimal point!',
-      })
-      .positive({
-        message: 'Status must be positive!',
-      }),
+    status: z.enum(['new', 'in_progress', 'completed', 'cancelled'], {
+      message: 'Status should be one of the following - new, in_progress, completed, cancelled',
+    }),
   }),
 });
 
