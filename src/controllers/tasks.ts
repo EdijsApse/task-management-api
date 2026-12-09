@@ -25,6 +25,6 @@ export const TaskController = {
 
     await TaskService.DeleteTask(id);
 
-    return res.status(204);
+    return res.status(204).send();
   },
 };

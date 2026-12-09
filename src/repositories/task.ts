@@ -43,7 +43,7 @@ export const TaskRepository = {
   async DeleteTask(id: number): Promise<Task | null> {
     const taskIndex = Tasks.findIndex((t) => t.id === id);
 
-    if (taskIndex === -1) MockedQuery(null);
+    if (taskIndex === -1) return MockedQuery(null);
 
     return MockedQuery(Tasks.splice(taskIndex, 1)[0]);
   },

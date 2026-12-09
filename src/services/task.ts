@@ -21,6 +21,6 @@ export const TaskService = {
   async DeleteTask(taskId: number) {
     const deletedTask = await TaskRepository.DeleteTask(taskId);
 
-    return deletedTask;
+    if (!deletedTask) throw new ResourceNotFound('Task not found!');
   },
 };

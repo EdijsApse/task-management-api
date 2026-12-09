@@ -40,7 +40,7 @@ export const ProjectController = {
     const { id } = res.locals.validated.params;
     await ProjectService.DeleteProject(id);
 
-    return res.status(204);
+    return res.status(204).send();
   },
   async GetTasks(_: Request, res: ResponseWithValidatedFields<GetProjectInputs>) {
     const { id } = res.locals.validated.params;
